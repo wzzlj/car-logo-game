@@ -6,6 +6,7 @@ import { getRealCarPhotoUrl, hasSecondCarPhoto } from '../data/cars.js';
 import { audio, randomPraise, randomEncourage } from '../engine/audio.js';
 import { store } from '../engine/storage.js';
 import { ICONS } from '../ui/icons.js';
+import { mascotSVG } from '../ui/mascot.js';
 
 function shuffle(arr) {
   const copy = [...arr];
@@ -72,7 +73,8 @@ export function runQuizMode(root, {
       finish();
       return;
     }
-    locked = false;
+    let locked = false;
+    let missesInQuestion = 0;
     const targetId = questionIds[qIndex];
     const target = BRAND_MAP[targetId];
     const pct = Math.round((qIndex / questionIds.length) * 100);
@@ -104,7 +106,10 @@ export function runQuizMode(root, {
       }));
       speechText = '看看这辆真车，点一下车标的位置就能直接放大看清哦！';
       promptHTML = `
-        <h2 class="prompt-title" style="font-size:15px;margin-bottom:8px;">点车头车标位置精准放大 · 放大后可拖动</h2>
+        <div class="dudu-tip-bar" id="quiz-dudu-bar">
+          <span class="dudu-mini">${mascotSVG('happy', 40)}</span>
+          <span id="quiz-dudu-text">点一点车头车标就能放大看清哦</span>
+        </div>
         <div id="car-zoom-stage" class="car-zoom-stage">
           <img
             id="car-zoom-img"
@@ -116,18 +121,14 @@ export function runQuizMode(root, {
           <div id="vf-reticle" class="vf-reticle" style="left:50%;top:58%;opacity:0.85;"></div>
           <div class="vf-overlay">
             <div class="vf-row">
-              <span class="vf-tag" id="vf-scale-tag">1.0× 全景</span>
-              <span class="vf-tag accent" id="vf-hint-tag">点车标处放大</span>
-            </div>
-            <div class="vf-row">
-              <span class="vf-tag">CAM-0${photoIdx}</span>
-              <span class="vf-tag">TAP / DRAG</span>
+              <span class="vf-tag" id="vf-scale-tag">全景</span>
+              <span class="vf-tag accent" id="vf-hint-tag">点车标放大</span>
             </div>
           </div>
         </div>
         <div class="zoom-controls">
-          <button id="btn-toggle-zoom" class="btn btn-secondary btn-sm" style="flex:1;">${ICONS.search(15)} 放大 2.8×</button>
-          ${hasSecondCarPhoto(target.id) ? `<button id="btn-switch-angle" class="btn btn-soft btn-sm" style="flex:1;">${ICONS.rotate(15)} 换角度</button>` : ''}
+          <button id="btn-toggle-zoom" class="btn btn-secondary btn-sm flex-1">${ICONS.search(15)} 放大看</button>
+          ${hasSecondCarPhoto(target.id) ? `<button id="btn-switch-angle" class="btn btn-soft btn-sm flex-1">${ICONS.rotate(15)} 换角度</button>` : ''}
           <button id="q-speak" class="btn btn-soft btn-sm">${ICONS.speaker(15)} 提示</button>
         </div>
       `;
@@ -136,17 +137,20 @@ export function runQuizMode(root, {
         key: b.id,
         isCorrect: b.id === target.id,
         isCar: true,
-        html: `<div style="position:relative;width:100%;height:106px;border-radius:12px;overflow:hidden;background:#141821;"><img src="${getRealCarPhotoUrl(b.id, 1)}" alt="汽车照片" loading="lazy" style="width:100%;height:100%;object-fit:contain;" /></div>`
+        html: `<div class="car-opt-frame"><img src="${getRealCarPhotoUrl(b.id, 1)}" alt="汽车照片" loading="lazy" /></div>`
       }));
       speechText = `请帮${target.name}车标找到它自己的真车吧！`;
       promptHTML = `
-        <h2 class="prompt-title">帮【${target.name}】找到它的真车</h2>
-        <div class="logo-stage" style="width:108px;height:108px;padding:8px;margin:0 auto 10px;border-radius:18px;">
-          <div class="logo-stage-pad" style="border-radius:12px;padding:8px;">
+        <div class="dudu-tip-bar" id="quiz-dudu-bar">
+          <span class="dudu-mini">${mascotSVG('happy', 40)}</span>
+          <span id="quiz-dudu-text">帮【${target.name}】找到它的真车</span>
+        </div>
+        <div class="logo-stage quiz-logo-stage">
+          <div class="logo-stage-pad quiz-logo-pad">
             ${renderLogoSVG(target.id, { variantId: 'default' })}
           </div>
         </div>
-        <button id="q-speak" class="speak-big-btn btn-sm" style="padding:8px 16px;font-size:14px;">${ICONS.speaker(16)} 再读一遍</button>
+        <button id="q-speak" class="speak-big-btn btn-sm">${ICONS.speaker(16)} 再听一遍</button>
       `;
     } else {
       options = fourBrands.map((b) => ({
@@ -156,7 +160,10 @@ export function runQuizMode(root, {
       }));
       speechText = `请找出，${target.name}的车标在哪里？`;
       promptHTML = `
-        <h2 class="prompt-title">听名字，选出正确的车标</h2>
+        <div class="dudu-tip-bar" id="quiz-dudu-bar">
+          <span class="dudu-mini">${mascotSVG('happy', 40)}</span>
+          <span id="quiz-dudu-text">听一听名字，选出正确的车标</span>
+        </div>
         <button id="q-speak" class="speak-big-btn">${ICONS.speaker(19)} ${target.name}</button>
       `;
     }
@@ -235,9 +242,9 @@ export function runQuizMode(root, {
 
       const renderTransform = () => {
         img.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
-        if (scaleTag) scaleTag.textContent = scale > 1 ? `${scale.toFixed(1)}× 特写` : '1.0× 全景';
-        if (hintTag) hintTag.textContent = scale > 1 ? '拖动可找车标 · 点按还原' : '点车标处放大';
-        if (zoomBtn) zoomBtn.innerHTML = scale > 1 ? `${ICONS.zoomOut(15)} 恢复全景` : `${ICONS.search(15)} 放大 2.8×`;
+        if (scaleTag) scaleTag.textContent = scale > 1 ? '特写放大' : '全景';
+        if (hintTag) hintTag.textContent = scale > 1 ? '拖动找车标 · 点按还原' : '点车标放大';
+        if (zoomBtn) zoomBtn.innerHTML = scale > 1 ? `${ICONS.zoomOut(15)} 恢复全景` : `${ICONS.search(15)} 放大看`;
         if (reticle) {
           if (scale > 1) {
             reticle.style.left = '50%';
@@ -332,6 +339,12 @@ export function runQuizMode(root, {
       }
     }
 
+    const setDuduFeedback = (mood, msg) => {
+      const bar = root.querySelector('#quiz-dudu-bar');
+      if (!bar) return;
+      bar.innerHTML = `<span class="dudu-mini">${mascotSVG(mood, 40)}</span><span id="quiz-dudu-text">${msg}</span>`;
+    };
+
     root.querySelectorAll('.option-tile').forEach((btn) => {
       btn.onclick = (e) => {
         if (locked) return;
@@ -341,9 +354,12 @@ export function runQuizMode(root, {
           correctCount += 1;
           btn.classList.add('correct');
           const res = store.recordAnswer(target.id, true);
-          audio.correct();
-          const keyNote = res.keysGained > 0 ? '能量满格，获得一把金钥匙！' : '';
-          audio.speak(`${randomPraise()}这就是${target.name}！${keyNote}`);
+          if (res.keysGained > 0) audio.keyForge();
+          else audio.correct();
+          const speechParts = [randomPraise(), `这就是${target.name}！`];
+          if (res.keysGained > 0) speechParts.push('能量满格，获得一把金钥匙！');
+          audio.speak(speechParts);
+          setDuduFeedback('cheer', `答对啦！这就是${target.name}`);
           if (onBurstFX) onBurstFX(e.clientX || window.innerWidth / 2, e.clientY || 300);
 
           setTimeout(() => {
@@ -356,12 +372,33 @@ export function runQuizMode(root, {
           }, 950);
         } else {
           wrongAttempts += 1;
+          missesInQuestion += 1;
           btn.classList.add('wrong');
           store.recordAnswer(target.id, false);
           audio.wrong();
-          audio.speak(randomEncourage());
-          setTimeout(() => btn.classList.remove('wrong'), 480);
-          if (onAnswerTracked) onAnswerTracked(false, () => {});
+
+          if (missesInQuestion >= 2) {
+            locked = true;
+            const correctIdx = options.findIndex((o) => o.isCorrect);
+            const correctBtn = root.querySelector(`.option-tile[data-idx="${correctIdx}"]`);
+            if (correctBtn) correctBtn.classList.add('revealed');
+            setDuduFeedback('oops', `嘟嘟告诉你，【${target.name}】在这里！`);
+            audio.speak(['嘟嘟告诉你，正确答案在这里哦！', `这就是${target.name}！`]);
+            setTimeout(() => {
+              const proceed = () => {
+                qIndex += 1;
+                renderQuestion();
+              };
+              const paused = onAnswerTracked && onAnswerTracked(false, proceed);
+              if (!paused) proceed();
+            }, 1900);
+          } else {
+            const enc = randomEncourage();
+            setDuduFeedback('oops', enc);
+            audio.speak(enc);
+            setTimeout(() => btn.classList.remove('wrong'), 480);
+            if (onAnswerTracked) onAnswerTracked(false, () => {});
+          }
         }
       };
     });

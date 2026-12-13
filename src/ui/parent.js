@@ -169,6 +169,14 @@ function openParentPanel({ overlays, onStateChanged, onTestMealMode }) {
       <div id="transfer-msg" style="font-size:12px;font-weight:800;margin-top:6px;"></div>
     </div>
 
+    <div class="parent-section">
+      <h3>素材来源与版权声明</h3>
+      <p style="margin:0 0 6px;font-size:12px;color:#646D7E;line-height:1.5;">
+        137 张真车实拍图源自 Wikimedia Commons（CC BY / CC BY-SA / CC0 公开协议）；88 个汽车品牌标识商标权归各自车企所有，本应用仅用于儿童启蒙识图教学。车库车型、场景插画及吉祥物“嘟嘟”为原创矢量绘制。
+      </p>
+      <div style="font-size:11px;color:#646D7E;">完整清单见仓库 <code>assets/cars/ATTRIBUTION.md</code></div>
+    </div>
+
     <div class="parent-section" style="margin-bottom:0;">
       <h3>来源与版权说明</h3>
       <p style="margin:0;font-size:12px;color:#646D7E;line-height:1.5;">

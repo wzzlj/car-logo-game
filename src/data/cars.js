@@ -363,7 +363,7 @@ export function renderCarSVG(brand, { showBadge = true, customColor = null } = {
   `;
 }
 
-// 映射品牌 ID 到已内置的真实汽车照片文件名（assets/cars/<fileKey>_1.jpg / _2.jpg）
+// 映射品牌 ID 到已内置的真实汽车照片文件名（assets/cars/<fileKey>_1.webp / _2.webp）
 const PHOTO_KEY_MAP = {
   fangchengbao: 'fcb',
   gwm: 'greatwall',
@@ -372,7 +372,7 @@ const PHOTO_KEY_MAP = {
   mercedes: 'benz'
 };
 
-// 记录仅有 1 张照片的新增品牌（防止换角度点到不存在的 _2.jpg）
+// 记录仅有 1 张照片的新增品牌（防止换角度点到不存在的 _2.webp）
 const SINGLE_PHOTO_IDS = new Set([
   'aito', 'voyah', 'dongfeng', 'faw', 'baic', 'arcfox', 'jac', 'neta', 'maxus', 'foton', 'yutong', 'kinglong',
   'lamborghini', 'maserati', 'rollsroyce', 'bentley', 'astonmartin', 'mclaren', 'bugatti', 'jaguar', 'mini',
@@ -387,7 +387,7 @@ export function hasSecondCarPhoto(brandId) {
 export function getRealCarPhotoUrl(brandId, variantIdx = 1) {
   const key = PHOTO_KEY_MAP[brandId] || brandId;
   const idx = brandId === 'aito' ? 2 : (SINGLE_PHOTO_IDS.has(brandId) ? 1 : variantIdx);
-  return `./assets/cars/${key}_${idx}.jpg`;
+  return `./assets/cars/${key}_${idx}.webp`;
 }
 
 // 渲染真车展示盒（使用完整无裁切视角，保证车头车标不被截掉）

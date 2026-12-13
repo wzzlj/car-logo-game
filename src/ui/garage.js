@@ -197,7 +197,7 @@ export function renderGarageScreen(root, { onBurstFX }) {
           g.ownedCars.push(id);
           g.activeCar = id;
           store.save();
-          audio.win();
+          audio.unlockCar();
           audio.speak(`恭喜解锁新车，${car.name}！`);
           if (onBurstFX) onBurstFX(e.clientX || window.innerWidth / 2, e.clientY || 300);
         } else {
@@ -240,7 +240,7 @@ export function renderGarageScreen(root, { onBurstFX }) {
           g.ownedThemes.push(id);
           g.activeTheme = id;
           store.save();
-          audio.win();
+          audio.unlockCar();
           audio.speak(`太漂亮啦！解锁了${theme.name}！`);
           if (onBurstFX) onBurstFX(e.clientX || window.innerWidth / 2, e.clientY || 300);
         } else {
@@ -284,7 +284,7 @@ export function renderGarageScreen(root, { onBurstFX }) {
           g.ownedDecors.push(id);
           g.activeDecors.push(id);
           store.save();
-          audio.win();
+          audio.unlockCar();
           audio.speak(`解锁了${decor.name}，已经摆进车库啦！`);
           if (onBurstFX) onBurstFX(e.clientX || window.innerWidth / 2, e.clientY || 300);
         } else {

@@ -6,6 +6,7 @@ import { renderLogoSVG } from '../data/logos.js';
 import { store, ENERGY_PER_KEY } from '../engine/storage.js';
 import { audio } from '../engine/audio.js';
 import { ICONS } from './icons.js';
+import { mascotSVG } from './mascot.js';
 
 export function getNextBatchToLearn(scope = 'all', count = 3) {
   const learnedSet = new Set(store.getLearnedBrandIds());
@@ -49,6 +50,14 @@ export function renderMapScreen(root, {
   const remainEnergy = ENERGY_PER_KEY - energy;
 
   root.innerHTML = `
+    <div class="dudu-hero" id="dudu-hero" role="button" tabindex="0" aria-label="和嘟嘟打招呼">
+      <div class="dudu-avatar">${mascotSVG('happy', 66)}</div>
+      <div class="dudu-bubble">
+        <div class="dudu-title">小车嘟嘟</div>
+        <div class="dudu-msg">点我听好听的汽车声音，一起去认车标吧！</div>
+      </div>
+    </div>
+
     <section class="instrument-deck">
       <div class="deck-head">
         <span class="deck-kicker">车标里程表 · ${scope === 'cn' ? '中国国产精选' : '国产+国际混搭'}</span>
@@ -146,6 +155,14 @@ export function renderMapScreen(root, {
     </div>
   `;
 
+  const duduHero = root.querySelector('#dudu-hero');
+  if (duduHero) {
+    duduHero.onclick = () => {
+      audio.honk();
+      audio.speak('嘟嘟来啦！今天认识新车标吧！');
+    };
+  }
+
   root.querySelectorAll('[data-preview-id]').forEach((btn) => {
     btn.onclick = () => {
       const b = BRAND_MAP[btn.dataset.previewId];
@@ -156,7 +173,7 @@ export function renderMapScreen(root, {
   });
 
   root.querySelector('#btn-instant-play').onclick = () => {
-    audio.honk();
+    audio.engineStart();
     onStartLearnAndPlay(nextBatch);
   };
   root.querySelector('#mode-car').onclick = () => { audio.click(); onStartMode('car2logo'); };

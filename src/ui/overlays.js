@@ -3,6 +3,7 @@
 import { audio } from '../engine/audio.js';
 import { store, AVATARS, ENERGY_PER_KEY } from '../engine/storage.js';
 import { ICONS } from './icons.js';
+import { mascotSVG } from './mascot.js';
 
 export function createOverlayManager(overlayRoot, fxLayer) {
   let activeTimer = null;
@@ -54,7 +55,8 @@ export function createOverlayManager(overlayRoot, fxLayer) {
     const energy = p.energy || 0;
     const keys = p.keys || 0;
 
-    audio.win();
+    if (keysGained > 0) audio.keyForge();
+    else audio.win();
     const keySpeech = keysGained > 0
       ? `能量满格，恭喜获得${keysGained}把金钥匙！现在一共有${keys}把金钥匙啦！`
       : `能量又增加了${bonusEnergy}格，再加把劲就能合成新金钥匙啦！`;
@@ -62,18 +64,18 @@ export function createOverlayManager(overlayRoot, fxLayer) {
     burstFX(window.innerWidth / 2, window.innerHeight / 3);
 
     const starHtml = [1, 2, 3].map((n) => `
-      <span style="color:${n <= stars ? '#F59E0B' : '#CBD5E1'};display:inline-flex;">${ICONS.star(34)}</span>
+      <span class="victory-star ${n <= stars ? 'lit' : ''}" style="--d:${(n - 1) * 140}ms">${ICONS.star(36)}</span>
     `).join('');
 
     const el = showModal(`
       <div style="text-align:center;">
-        <div class="break-badge" style="color:#FACC15;">${ICONS.trophy(32)}</div>
+        <div class="victory-mascot">${mascotSVG('cheer', 90)}</div>
         <h2 style="margin:0 0 8px;font-size:22px;font-weight:900;">本轮挑战完成！</h2>
-        <div style="display:flex;justify-content:center;gap:6px;margin-bottom:14px;">${starHtml}</div>
+        <div class="victory-stars">${starHtml}</div>
 
-        <div style="background:#1A1F29;color:#F4F6FA;border-radius:16px;padding:12px 14px;margin-bottom:16px;">
+        <div class="victory-energy-box">
           ${keysGained > 0 ? `
-            <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(255,79,23,0.2);color:#FF8C66;padding:6px 14px;border-radius:999px;font-size:15px;font-weight:900;margin-bottom:10px;">
+            <div class="key-forged-pill">
               ${ICONS.keySolid(17)} 合成 +${keysGained} 把金钥匙！（共 ${keys} 把）
             </div>
           ` : `
@@ -82,7 +84,7 @@ export function createOverlayManager(overlayRoot, fxLayer) {
             </div>
           `}
           <div class="energy-leds">
-            ${Array.from({ length: ENERGY_PER_KEY }, (_, i) => `<div class="energy-led ${i < energy ? 'lit' : ''}"></div>`).join('')}
+            ${Array.from({ length: ENERGY_PER_KEY }, (_, i) => `<div class="energy-led ${i < energy ? 'lit' : ''}" style="--i:${i}"></div>`).join('')}
           </div>
         </div>
 

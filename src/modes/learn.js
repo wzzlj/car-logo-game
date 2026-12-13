@@ -5,6 +5,7 @@ import { renderLogoSVG, hasFullWordmark, isIconOnlyOnHood } from '../data/logos.
 import { renderCarShowcaseHTML } from '../data/cars.js';
 import { audio } from '../engine/audio.js';
 import { ICONS } from '../ui/icons.js';
+import { mascotSVG } from '../ui/mascot.js';
 
 export function runLearnPhase(root, { brandIds, onComplete, onExit }) {
   let index = 0;
@@ -37,8 +38,9 @@ export function runLearnPhase(root, { brandIds, onComplete, onExit }) {
       </div>
 
       <div class="learn-card">
-        <div style="font-size:12px;font-weight:800;color:#FF4F17;letter-spacing:0.06em;">
-          先来认识这个新朋友
+        <div class="dudu-tip-bar">
+          <span class="dudu-mini">${mascotSVG('happy', 40)}</span>
+          <span>先认识一下这位汽车新朋友</span>
         </div>
 
         <div id="learn-logo-stage" class="logo-stage">
@@ -83,9 +85,10 @@ export function runLearnPhase(root, { brandIds, onComplete, onExit }) {
       </div>
     `;
 
+    const baseFact = `这是${brand.name}！${brand.fact}`;
     const voiceHint = showHoodTip
-      ? `这是${brand.name}！${brand.fact}记住哦，平时在车头上一般只有图形，没有英文字母！`
-      : `这是${brand.name}！${brand.fact}`;
+      ? [baseFact, '记住哦，平时在车头上一般只有图形，没有英文字母！']
+      : baseFact;
     audio.speak(voiceHint);
 
     root.querySelector('#learn-exit').onclick = () => {
